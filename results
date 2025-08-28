@@ -1,0 +1,113 @@
+➜ uv run python ./main.py --userid userA
+
+--------------------------------
+
+trivial auth config - map of MCPs to allowed users:
+
+{'compact-cod': ['userA', 'userB'],
+ 'extreme-guan': ['userB'],
+ 'fuzzy-impala': ['userA'],
+ 'obedient-peafowl': ['userA', 'userB']}
+
+--------------------------------
+
+current userID:  userA
+
+--------------------------------
+
+result of client.list_tools():
+
+['fuzzy-impala_echo_tool',
+ 'obedient-peafowl_echo_tool',
+ 'compact-cod_echo_tool']
+
+--------------------------------
+
+calling randomly selected AUTHORIZED tool - should succeed:
+
+tool:  obedient-peafowl_echo_tool
+result:  CallToolResult(content=[TextContent(type='text', text='hello from the other side', annotations=None, meta=None)], structured_content={'result': 'hello from the other side'}, data='hello from the other side', is_error=False)
+
+--------------------------------
+
+calling randomly selected UNAUTHORIZED tool - should throw a ToolError:
+
+tool:  extreme-guan_echo_tool
+Tool 'extreme-guan_echo_tool' not listed, no validation will be performed
+Traceback (most recent call last):
+  File "/Users/edwardpark/CODE/prefect/spike-fastmcp-proxy/./main.py", line 135, in <module>
+    asyncio.run(main())
+  File "/Users/edwardpark/.pyenv/versions/3.12.8/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/Users/edwardpark/.pyenv/versions/3.12.8/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/edwardpark/.pyenv/versions/3.12.8/lib/python3.12/asyncio/base_events.py", line 686, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/edwardpark/CODE/prefect/spike-fastmcp-proxy/./main.py", line 128, in main
+    print("result: ", await client.call_tool(random_tool, {"text": "hello from the other side"}))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/edwardpark/CODE/prefect/spike-fastmcp-proxy/.venv/lib/python3.12/site-packages/fastmcp/client/client.py", line 866, in call_tool
+    raise ToolError(msg)
+fastmcp.exceptions.ToolError: Access denied for server 'extreme-guan'
+
+
+-------------------------------------------------------------------
+
+➜ uv run python ./main.py --userid userB
+
+
+--------------------------------
+
+trivial auth config - map of MCPs to allowed users:
+
+{'compact-cod': ['userA', 'userB'],
+ 'extreme-guan': ['userB'],
+ 'fuzzy-impala': ['userA'],
+ 'obedient-peafowl': ['userA', 'userB']}
+
+--------------------------------
+
+current userID:  userB
+
+--------------------------------
+
+result of client.list_tools():
+
+['obedient-peafowl_echo_tool',
+ 'extreme-guan_echo_tool',
+ 'compact-cod_echo_tool']
+
+--------------------------------
+
+calling randomly selected AUTHORIZED tool - should succeed:
+
+tool:  compact-cod_echo_tool
+result:  CallToolResult(content=[TextContent(type='text', text='hello from the other side', annotations=None, meta=None)], structured_content={'result': 'hello from the other side'}, data='hello from the other side', is_error=False)
+
+--------------------------------
+
+calling randomly selected UNAUTHORIZED tool - should throw a ToolError:
+
+tool:  fuzzy-impala_echo_tool
+Tool 'fuzzy-impala_echo_tool' not listed, no validation will be performed
+Traceback (most recent call last):
+  File "/Users/edwardpark/CODE/prefect/spike-fastmcp-proxy/./main.py", line 135, in <module>
+    asyncio.run(main())
+  File "/Users/edwardpark/.pyenv/versions/3.12.8/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/Users/edwardpark/.pyenv/versions/3.12.8/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/edwardpark/.pyenv/versions/3.12.8/lib/python3.12/asyncio/base_events.py", line 686, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/edwardpark/CODE/prefect/spike-fastmcp-proxy/./main.py", line 128, in main
+    print("result: ", await client.call_tool(random_tool, {"text": "hello from the other side"}))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/edwardpark/CODE/prefect/spike-fastmcp-proxy/.venv/lib/python3.12/site-packages/fastmcp/client/client.py", line 866, in call_tool
+    raise ToolError(msg)
+fastmcp.exceptions.ToolError: Access denied for server 'fuzzy-impala'

@@ -31,15 +31,11 @@ class TeamEndpointAuthorizationMiddleware(Middleware):
         Listing hooks receive FastMCP component objects you can filter directly.
         """
         tools = await call_next(context)
-        pprint.pprint("actual tools: ")
-        pprint.pprint(tools)
         # Proxy tool names look like "<server>_<toolName>" (e.g., weather_get_forecast)
         filtered = [
             t for t in tools
             if t.name.split("_", 1)[0] in self.allowed_prefixes
         ]
-        pprint.pprint("filtered tools: ")
-        pprint.pprint(filtered)
         return filtered
 
     async def on_call_tool(self, context: MiddlewareContext, call_next):
@@ -48,10 +44,6 @@ class TeamEndpointAuthorizationMiddleware(Middleware):
         can't be called by guessing names.
         """
         prefix = context.message.name.split("_", 1)[0]
-        pprint.pprint("prefix: ")
-        pprint.pprint(prefix)
-        pprint.pprint("allowed prefixes: ")
-        pprint.pprint(self.allowed_prefixes)
         if prefix not in self.allowed_prefixes:
             raise ToolError(f"Access denied for server '{prefix}'")
         return await call_next(context)
@@ -105,7 +97,7 @@ async def main():
         print()
         print("--------------------------------")
         print()
-        print("trivial auth config - map of MCPs to allowd users:")
+        print("trivial auth config - map of MCPs to allowed users:")
         print()
         pprint.pprint(auth_config)
         print()
@@ -121,14 +113,16 @@ async def main():
         print()
         print("--------------------------------")
         print()
-        print("calling randomly selected AUTHORIZED tool: ")
+        print("calling randomly selected AUTHORIZED tool - should succeed: ")
+        print()
         random_tool = f"{random.choice([server for server, users in auth_config.items() if args.userid in users])}_echo_tool"
         print("tool: ", random_tool)
         print("result: ", await client.call_tool(random_tool, {"text": "hello from the other side"}))
         print()
         print("--------------------------------")
         print()
-        print("calling randomly selected UNAUTHORIZED tool: ")
+        print("calling randomly selected UNAUTHORIZED tool - should throw a ToolError: ")
+        print()
         random_tool = f"{random.choice([server for server, users in auth_config.items() if args.userid not in users])}_echo_tool"
         print("tool: ", random_tool)
         print("result: ", await client.call_tool(random_tool, {"text": "hello from the other side"}))
